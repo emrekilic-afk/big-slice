@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b110b">
+<title>BIG SLICE — İTÜ Kampüs Kafe & Tycoon</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Silkscreen:wght@400;700&display=swap');
+
+  :root {
+    --bg-dark: #16100c;
+    --wood-dark: #3b2416;
+    --wood-mid: #5c3822;
+    --wood-light: #875534;
+    --amber-glow: #ffb347;
+    --amber-warm: #e67e22;
+    --cream-paper: #f4e8d1;
+    --ink-dark: #231710;
+    --pixel-border: #1b110b;
+    --green-ok: #4cd137;
+    --red-no: #e84118;
+    --itu-navy: #0c2c52;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --ui-font: 'Chakra Petch', 'Silkscreen', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    font-family: var(--ui-font);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #0d0907;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    overscroll-behavior: none;
+    color: #fff;
+  }
+
+  #game-shell {
+    width: 100%;
+    height: 100%;
+    max-width: 470px;
+    background: var(--bg-dark);
+    border-left: 3px solid var(--pixel-border);
+    border-right: 3px solid var(--pixel-border);
+    box-shadow: 0 0 45px rgba(255, 179, 71, 0.2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    padding-top: var(--safe-top);
+  }
+
+  /* BÜYÜTÜLMÜŞ SABİT ÜST BAR */
+  #top-hud {
+    min-height: 86px;
+    background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    border-bottom: 4px solid var(--pixel-border);
+    padding: 10px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+
+  .hud-box {
+    background: rgba(22, 16, 12, 0.88);
+    border: 3px solid var(--wood-light);
+    box-shadow: inset 0 0 0 2px var(--pixel-border);
+    padding: 8px 10px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #cash-box {
+    min-width: 142px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .coin-icon {
+    width: 28px;
+    height: 28px;
+    background: #f1c40f;
+    border: 2px solid #7f6000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5c3822;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  #cash-text {
+    color: #ffd369;
+    font-size: 17px;
+    font-weight: 700;
+    text-shadow: 2px 2px 0 #1b110b;
+  }
+
+  #level-box {
+    flex: 1;
+    gap: 5px;
+  }
+
+  .level-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream-paper);
+  }
+
+  #xp-bar-bg {
+    width: 100%;
+    height: 16px;
+    background: #1b110b;
+    border: 2px solid var(--wood-light);
+    padding: 1px;
+    border-radius: 3px;
+  }
+
+  #xp-bar-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #e67e22, #f1c40f);
+    transition: width 0.25s ease;
+  }
+
+  #sound-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ORTA SAHNE ALANI */
+  #scene-viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #22160f;
+    min-height: 0;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .scene.active {
+    display: flex;
+  }
+
+  canvas.scene-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* AKTİF SİPARİŞ BANDI */
+  #active-order-banner {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    background: rgba(24, 15, 10, 0.92);
+    border: 3px solid var(--amber-glow);
+    box-shadow: 0 4px 0 var(--pixel-border);
+    padding: 8px 11px;
+    border-radius: 6px;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .order-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-glow);
+  }
+
+  #order-desc {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.25;
+  }
+
+  #patience-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: #111;
+    border: 1px solid #666;
+  }
+
+  #patience-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--green-ok);
+    transition: width 0.2s linear, background-color 0.2s;
+  }
+
+  .scene-overlay-controls {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    z-index: 20;
+  }
+
+  .pixel-btn {
+    background: var(--wood-mid);
+    color: var(--cream-paper);
+    border: 3px solid var(--pixel-border);
+    box-shadow: inset 0 2px 0 var(--wood-light), 0 3px 0 var(--pixel-border);
+    padding: 10px 12px;
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 6px;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.06s;
+  }
+
+  .pixel-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 var(--wood-dark), 0 1px 0 var(--pixel-border);
+  }
+
+  .pixel-btn.amber { background: #b85d19; color: #fff8e7; }
+  .pixel-btn.green { background: #2e7d32; color: #fff; }
+  .pixel-btn.red { background: #a93226; color: #fff; }
+
+  /* PİZZA HAZIRLAMA SAHNESİ */
+  #scene-pizza {
+    position: relative;
+    padding: 88px 10px 10px 10px;
+    justify-content: space-between;
+  }
+
+  #pizza-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    image-rendering: pixelated;
+  }
+
+  .pizza-stage {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 0;
+  }
+
+  #pizza-canvas {
+    width: 152px;
+    height: 152px;
+    image-rendering: pixelated;
+  }
+
+  #pizza-selected-summary {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cream-paper);
+    background: rgba(22, 16, 12, 0.9);
+    border: 2px solid var(--wood-light);
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-align: center;
+    max-width: 96%;
+    margin-top: 4px;
+  }
+
+  .pizza-controls-panel {
+    position: relative;
+    z-index: 5;
+    background: rgba(30, 19, 13, 0.95);
+    border: 3px solid var(--wood-light);
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .cat-tab {
+    background: var(--wood-dark);
+    color: #cbb89d;
+    border: 2px solid var(--pixel-border);
+    padding: 8px 3px;
+    font-size: 11px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .cat-tab.active {
+    background: var(--amber-warm);
+    color: #1b110b;
+    font-weight: 700;
+  }
+
+  .ingredients-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    max-height: 122px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ing-btn {
+    background: #3d271a;
+    color: #f4e8d1;
+    border: 2px solid #1b110b;
+    padding: 8px 5px;
+    min-height: 36px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .ing-btn.selected {
+    background: #2e7d32;
+    border-color: #a3e635;
+    color: #fff;
+  }
+
+  .ing-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid #000;
+  }
+
+  .pizza-action-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px;
+  }
+
+  /* ÇAY & KAHVE SAHNESİ */
+  #scene-tea {
+    position: relative;
+    padding: 88px 10px 10px 10px;
+    justify-content: space-between;
+  }
+
+  #tea-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    image-rendering: pixelated;
+  }
+
+  .tea-stage-spacer {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    min-height: 80px;
+  }
+
+  .tea-grid {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(24, 15, 10, 0.84);
+    padding: 7px;
+    border: 2px solid var(--wood-light);
+    border-radius: 8px;
+  }
+
+  .drink-card-btn {
+    background: var(--wood-mid);
+    border: 3px solid var(--pixel-border);
+    box-shadow: inset 0 2px 0 var(--wood-light), 0 3px 0 var(--pixel-border);
+    padding: 11px 8px;
+    min-height: 54px;
+    color: var(--cream-paper);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .drink-card-btn:active { transform: translateY(2px); }
+  .drink-title { font-size: 12px; font-weight: 700; }
+  .drink-price { font-size: 11px; font-weight: 700; color: var(--amber-glow); }
+
+  /* BUZDOLABI SAHNESİ */
+  #scene-fridge {
+    position: relative;
+    padding: 88px 10px 10px 10px;
+    justify-content: space-between;
+  }
+
+  #fridge-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    image-rendering: pixelated;
+  }
+
+  .fridge-cabinet {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    min-height: 0;
+    background: rgba(185, 224, 245, 0.78);
+    border: 5px solid #4a3121;
+    box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.65), 0 4px 0 var(--pixel-border);
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 5px;
+  }
+
+  .fridge-shelf-label {
+    background: var(--cream-paper);
+    color: var(--ink-dark);
+    border: 2px solid var(--pixel-border);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    padding: 2px 5px;
+    margin: 0 auto 4px auto;
+    width: 78%;
+    border-radius: 3px;
+  }
+
+  .fridge-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    border-bottom: 3px solid rgba(74, 49, 33, 0.45);
+    padding-bottom: 5px;
+  }
+
+  .fridge-item {
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid var(--pixel-border);
+    border-radius: 5px;
+    padding: 6px 3px;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink-dark);
+  }
+
+  .fridge-item.selected {
+    background: #fef08a;
+    border-color: #ca8a04;
+    transform: scale(1.02);
+  }
+
+  .can-sprite {
+    width: 16px;
+    height: 22px;
+    border: 2px solid #111;
+    border-radius: 3px;
+    margin-bottom: 2px;
+  }
+
+  .fridge-item span { font-size: 9.5px; font-weight: 700; text-align: center; }
+
+  .fridge-submit-wrap {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 7px;
+  }
+
+  /* İTÜ ÖĞRENCİ BAŞVURU SAHNESİ */
+  #scene-itu {
+    position: relative;
+    padding: 12px 10px 10px 10px;
+    justify-content: space-between;
+  }
+
+  #itu-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    image-rendering: pixelated;
+    opacity: 0.28;
+  }
+
+  .itu-card {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    min-height: 0;
+    background: rgba(247, 245, 240, 0.96);
+    border: 4px solid var(--itu-navy);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #111;
+    box-shadow: 0 4px 0 #0a192f;
+  }
+
+  .itu-header {
+    background: var(--itu-navy);
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .itu-logo-text { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .itu-sub-title { font-size: 10px; font-weight: 700; text-align: right; line-height: 1.25; }
+
+  .itu-profile-top {
+    display: flex;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 2px solid var(--itu-navy);
+    align-items: center;
+  }
+
+  #itu-portrait-canvas {
+    width: 62px;
+    height: 70px;
+    border: 3px solid var(--itu-navy);
+    background: #dce6f2;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+
+  .itu-identity { display: flex; flex-direction: column; gap: 3px; }
+  .itu-label { font-size: 9px; color: #4a5568; font-weight: 700; }
+  .itu-name { font-size: 14px; font-weight: 700; color: #0c2c52; }
+  .itu-dept { font-size: 11px; font-weight: 700; color: #1a202c; line-height: 1.25; }
+
+  .itu-skills-area {
+    padding: 9px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .itu-skills-title { font-size: 11px; font-weight: 700; color: var(--itu-navy); margin-bottom: 7px; }
+  .itu-bullet-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .itu-bullet-list li {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1a202c;
+    padding-left: 14px;
+    position: relative;
+  }
+  .itu-bullet-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    font-size: 14px;
+    color: var(--itu-navy);
+    font-weight: 700;
+  }
+
+  .itu-footer-sign {
+    border-top: 2px solid var(--itu-navy);
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #edeae2;
+  }
+
+  .itu-sign-name { font-size: 12px; font-weight: 700; color: #0c2c52; }
+  .itu-stamp {
+    border: 2px solid #9b2c2c;
+    color: #9b2c2c;
+    border-radius: 50%;
+    padding: 4px 8px;
+    font-size: 9px;
+    transform: rotate(-10deg);
+    font-weight: 700;
+  }
+
+  .itu-actions {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* BÜYÜTÜLMÜŞ SABİT ALT BAR */
+  #bottom-dock {
+    background: linear-gradient(180deg, var(--wood-dark) 0%, #24150c 100%);
+    border-top: 4px solid var(--pixel-border);
+    padding: 9px 6px calc(9px + var(--safe-bottom)) 6px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    background: #d8c3a5;
+    color: var(--ink-dark);
+    border: 3px solid var(--pixel-border);
+    box-shadow: inset 0 2px 0 #f4e8d1, 0 2px 0 var(--pixel-border);
+    border-radius: 6px;
+    padding: 9px 2px;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 0.06s, background-color 0.15s;
+  }
+
+  .nav-btn.active {
+    background: #ffb347;
+    box-shadow: inset 0 2px 0 #ffe4b5, 0 0 8px rgba(255, 179, 71, 0.65);
+    transform: translateY(-2px);
+  }
+
+  .nav-icon { font-size: 19px; line-height: 1; }
+  .nav-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: -0.2px;
+  }
+
+  #toast {
+    position: absolute;
+    top: 94px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 16, 12, 0.96);
+    color: var(--amber-glow);
+    border: 2px solid var(--amber-glow);
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s;
+    max-width: 92%;
+    text-align: center;
+  }
+
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="game-shell">
+  <header id="top-hud">
+    <div id="cash-box" class="hud-box">
+      <div class="coin-icon">₺</div>
+      <div id="cash-text">1.850 TL</div>
+    </div>
+    <div id="level-box" class="hud-box">
+      <div class="level-header">
+        <span id="level-title">Kafe Sv. 1</span>
+        <span id="evolution-tag">Ekip: 1</span>
+      </div>
+      <div id="xp-bar-bg">
+        <div id="xp-bar-fill"></div>
+      </div>
+    </div>
+    <button id="sound-btn" class="pixel-btn" onclick="toggleSound()" aria-label="Ses">🔊</button>
+  </header>
+
+  <div id="toast">Bildirim</div>
+
+  <main id="scene-viewport">
+    <div id="active-order-banner">
+      <div class="order-top-row">
+        <span id="order-customer">Masa 2 • Sipariş</span>
+        <span id="order-reward-hint">~380 TL</span>
+      </div>
+      <div id="order-desc">Domates Sos + Mozzarella + Sucuk + Mısır</div>
+      <div id="patience-bar-bg">
+        <div id="patience-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- BAHÇE & GÖKYÜZÜ TERASI -->
+    <section id="scene-garden" class="scene active">
+      <canvas id="garden-canvas" class="scene-canvas" width="270" height="480"></canvas>
+      <div class="scene-overlay-controls">
+        <button class="pixel-btn amber" onclick="toggleSkyEvolution()">✨ Bahçe / Teras</button>
+        <button class="pixel-btn green" onclick="collectTableTips()">💰 Bahşiş Topla</button>
+      </div>
+    </section>
+
+    <!-- KAFE, FIRIN & MÜZİK KÖŞESİ -->
+    <section id="scene-cafe" class="scene">
+      <canvas id="cafe-canvas" class="scene-canvas" width="270" height="480"></canvas>
+      <div class="scene-overlay-controls">
+        <button class="pixel-btn amber" onclick="playMusicJam()">🎵 Müzik Çal (+Bahşiş)</button>
+        <button class="pixel-btn" onclick="switchScene('pizza')">🍕 Pizza Fırını</button>
+      </div>
+    </section>
+
+    <!-- BİLARDO & BORDER COLLIE -->
+    <section id="scene-billiards" class="scene">
+      <canvas id="billiards-canvas" class="scene-canvas" width="270" height="480"></canvas>
+      <div class="scene-overlay-controls">
+        <button class="pixel-btn green" onclick="startBilliardSession('nakit')">🎱 Nakit 200 TL</button>
+        <button class="pixel-btn amber" onclick="startBilliardSession('kart')">💳 Kart 260 TL</button>
+        <button class="pixel-btn" onclick="calmBorderCollie()">🐶 Collie Sakinleştir</button>
+      </div>
+    </section>
+
+    <!-- PİZZA HAZIRLAMA -->
+    <section id="scene-pizza" class="scene">
+      <canvas id="pizza-bg-canvas" width="270" height="480"></canvas>
+      <div class="pizza-stage">
+        <canvas id="pizza-canvas" width="152" height="152"></canvas>
+        <div id="pizza-selected-summary">Hamur hazır — Sos ve malzeme seç</div>
+      </div>
+
+      <div class="pizza-controls-panel">
+        <div class="cat-tabs">
+          <div class="cat-tab active" onclick="selectPizzaTab('sos', this)">Soslar</div>
+          <div class="cat-tab" onclick="selectPizzaTab('peynir', this)">Peynir</div>
+          <div class="cat-tab" onclick="selectPizzaTab('et', this)">Şarküteri</div>
+          <div class="cat-tab" onclick="selectPizzaTab('sebze', this)">Sebze</div>
+        </div>
+        <div id="ingredients-grid" class="ingredients-grid"></div>
+        <div class="pizza-action-row">
+          <button class="pixel-btn red" onclick="resetPizza()">Temizle</button>
+          <button class="pixel-btn green" onclick="bakeAndServePizza()">🔥 Fırına Ver</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÇAY & KAHVE -->
+    <section id="scene-tea" class="scene">
+      <canvas id="tea-bg-canvas" width="270" height="480"></canvas>
+      <div class="tea-stage-spacer"></div>
+      <div class="tea-grid">
+        <button class="drink-card-btn" onclick="serveHotDrink('Demlik Çay', 30)">
+          <span class="drink-title">🫖 Demlik Çay</span>
+          <span class="drink-price">30 TL</span>
+        </button>
+        <button class="drink-card-btn" onclick="serveHotDrink('Türk Kahvesi', 85)">
+          <span class="drink-title">☕ Türk Kahvesi</span>
+          <span class="drink-price">85 TL</span>
+        </button>
+        <button class="drink-card-btn" onclick="serveHotDrink('Filtre Kahve', 110)">
+          <span class="drink-title">🫗 Filtre Kahve</span>
+          <span class="drink-price">110 TL</span>
+        </button>
+        <button class="drink-card-btn" onclick="serveHotDrink('Kapsül Kahve', 140)">
+          <span class="drink-title">⚡ Kapsül Kahve</span>
+          <span class="drink-price">140 TL</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BUZDOLABI -->
+    <section id="scene-fridge" class="scene">
+      <canvas id="fridge-bg-canvas" width="270" height="480"></canvas>
+      <div class="fridge-cabinet">
+        <div>
+          <div class="fridge-shelf-label">KOLA & GAZLI</div>
+          <div class="fridge-row">
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Kola', 60)">
+              <div class="can-sprite" style="background:#d63031;"></div>
+              <span>Kola (60₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Fanta', 55)">
+              <div class="can-sprite" style="background:#e67e22;"></div>
+              <span>Fanta (55₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Sprite', 55)">
+              <div class="can-sprite" style="background:#27ae60;"></div>
+              <span>Sprite (55₺)</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="fridge-shelf-label">ICE TEA ÇEŞİTLERİ</div>
+          <div class="fridge-row">
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Ice Tea Şeftali', 55)">
+              <div class="can-sprite" style="background:#f39c12;"></div>
+              <span>Şeftali (55₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Ice Tea Limon', 50)">
+              <div class="can-sprite" style="background:#f1c40f;"></div>
+              <span>Limon (50₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Ice Tea Mango', 55)">
+              <div class="can-sprite" style="background:#ff9f43;"></div>
+              <span>Mango (55₺)</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="fridge-shelf-label">SU & MEYVE SUYU</div>
+          <div class="fridge-row" style="border-bottom:none; padding-bottom:0;">
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Su', 20)">
+              <div class="can-sprite" style="background:#74b9ff;"></div>
+              <span>Su (20₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Karışık Meyve Suyu', 55)">
+              <div class="can-sprite" style="background:#ff7675;"></div>
+              <span>Meyve Suyu (55₺)</span>
+            </div>
+            <div class="fridge-item" onclick="selectColdDrink(this, 'Vişne Suyu', 60)">
+              <div class="can-sprite" style="background:#833471;"></div>
+              <span>Vişne (60₺)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fridge-submit-wrap">
+        <button class="pixel-btn green" onclick="serveColdDrink()">✔ Seçili İçeceği Teslim Et</button>
+      </div>
+    </section>
+
+    <!-- İTÜ ÖĞRENCİ BAŞVURU KARTI -->
+    <section id="scene-itu" class="scene">
+      <canvas id="itu-bg-canvas" width="270" height="480"></canvas>
+      <div class="itu-card">
+        <div class="itu-header">
+          <div class="itu-logo-text">İTÜ</div>
+          <div class="itu-sub-title">ÖĞRENCİ CV<br>BAŞVURUSU</div>
+        </div>
+
+        <div class="itu-profile-top">
+          <canvas id="itu-portrait-canvas" width="34" height="38"></canvas>
+          <div class="itu-identity">
+            <div class="itu-label">AD SOYAD</div>
+            <div class="itu-name" id="itu-cand-name">KAAN DEMİR</div>
+            <div class="itu-label">BÖLÜM</div>
+            <div class="itu-dept" id="itu-cand-dept">ELEKTRONİK VE HABERLEŞME MÜHENDİSLİĞİ</div>
+          </div>
+        </div>
+
+        <div class="itu-skills-area">
+          <div class="itu-skills-title">YETENEKLER & NİTELİKLER</div>
+          <ul class="itu-bullet-list" id="itu-cand-bullets"></ul>
+        </div>
+
+        <div class="itu-footer-sign">
+          <div>
+            <div class="itu-label">İMZA</div>
+            <div class="itu-sign-name" id="itu-cand-sign">KAAN DEMİR</div>
+          </div>
+          <div class="itu-stamp">İTÜ ONAYLI</div>
+        </div>
+      </div>
+
+      <div class="itu-actions">
+        <button class="pixel-btn red" onclick="decideApplicant(false)">✖ REDDET</button>
+        <button class="pixel-btn green" onclick="decideApplicant(true)">✔ ONAYLA</button>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-dock">
+    <button class="nav-btn active" data-scene="garden" onclick="switchScene('garden')">
+      <span class="nav-icon">🏡</span>
+      <span class="nav-label">Bahçe</span>
+    </button>
+    <button class="nav-btn" data-scene="cafe" onclick="switchScene('cafe')">
+      <span class="nav-icon">🎶</span>
+      <span class="nav-label">Kafe</span>
+    </button>
+    <button class="nav-btn" data-scene="billiards" onclick="switchScene('billiards')">
+      <span class="nav-icon">🎱</span>
+      <span class="nav-label">Bilardo</span>
+    </button>
+    <button class="nav-btn" data-scene="pizza" onclick="switchScene('pizza')">
+      <span class="nav-icon">🍕</span>
+      <span class="nav-label">Pizza</span>
+    </button>
+    <button class="nav-btn" data-scene="tea" onclick="switchScene('tea')">
+      <span class="nav-icon">🫖</span>
+      <span class="nav-label">Çay/Kahve</span>
+    </button>
+    <button class="nav-btn" data-scene="fridge" onclick="switchScene('fridge')">
+      <span class="nav-icon">🧊</span>
+      <span class="nav-label">Dolap</span>
+    </button>
+    <button class="nav-btn" data-scene="itu" onclick="switchScene('itu')">
+      <span class="nav-icon">🎓</span>
+      <span class="nav-label">İTÜ İK</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  const STORAGE_KEY = 'big_slice_itu_save_v3';
+
+  const bgAssets = {
+    garden: new Image(),
+    terrace: new Image(),
+    cafe: new Image(),
+    billiards: new Image(),
+    pizza: new Image(),
+    tea: new Image(),
+    fridge: new Image(),
+    itu: new Image()
+  };
+  bgAssets.garden.src = 'garden_bg.jpg';
+  bgAssets.terrace.src = 'terrace_bg.jpg';
+  bgAssets.cafe.src = 'cafe_bg.jpg';
+  bgAssets.billiards.src = 'billiards_bg.jpg';
+  bgAssets.pizza.src = 'pizza_bg.jpg';
+  bgAssets.tea.src = 'tea_bg.jpg';
+  bgAssets.fridge.src = 'fridge_bg.jpg';
+  bgAssets.itu.src = 'itu_bg.jpg';
+
+  const state = {
+    cash: 1850,
+    level: 1,
+    xp: 25,
+    xpNeeded: 100,
+    skyUnlocked: false,
+    skyMode: false,
+    staffCount: 1,
+    soundEnabled: true,
+    dogWhining: true,
+    billiardTables: [
+      { active: true, mode: 'kart', rate: 260, progress: 0.45 },
+      { active: false, mode: 'nakit', rate: 200, progress: 0 }
+    ],
+    selectedColdDrink: null,
+    currentOrder: null,
+    patience: 100,
+    pizza: { sauce: null, toppings: [], fallingParticles: [] },
+    currentPizzaTab: 'sos',
+    applicantIndex: 0,
+    tick: 0
+  };
+
+  let audioCtx = null;
+  function playTone(freq = 520, duration = 0.07, type = 'square', gainVal = 0.04) {
+    if (!state.soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    document.getElementById('sound-btn').textContent = state.soundEnabled ? '🔊' : '🔇';
+    saveProgress();
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        cash: state.cash, level: state.level, xp: state.xp, xpNeeded: state.xpNeeded,
+        skyUnlocked: state.skyUnlocked, skyMode: state.skyMode, staffCount: state.staffCount,
+        soundEnabled: state.soundEnabled, applicantIndex: state.applicantIndex
+      }));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      Object.assign(state, saved);
+      document.getElementById('sound-btn').textContent = state.soundEnabled ? '🔊' : '🔇';
+    } catch (_) {}
+  }
+
+  const PIZZA_DATA = {
+    sos: [
+      { id: 'Domates Sos', color: '#c0392b' },
+      { id: 'Acılı Sos', color: '#e74c3c' },
+      { id: 'Sarımsaklı Sos', color: '#f5f6fa' },
+      { id: 'Barbekü Sos', color: '#4a2311' },
+      { id: 'Pesto Sos', color: '#27ae60' },
+      { id: 'Krema Sos', color: '#fff3cd' }
+    ],
+    peynir: [
+      { id: 'Mozzarella', color: '#fff8dc' },
+      { id: 'Kaşar', color: '#f9ca24' },
+      { id: 'Cheddar', color: '#f0932b' },
+      { id: 'Beyaz Peynir', color: '#ffffff' },
+      { id: 'Parmesan', color: '#f6e58d' }
+    ],
+    et: [
+      { id: 'Sucuk', color: '#9b2226' },
+      { id: 'Sosis', color: '#e07a5f' },
+      { id: 'Pepperoni', color: '#b5171e' },
+      { id: 'Salam', color: '#d97b84' },
+      { id: 'Jambon', color: '#f2a2a8' },
+      { id: 'Kavurma', color: '#582f0e' },
+      { id: 'Kıyma', color: '#6f4518' }
+    ],
+    sebze: [
+      { id: 'Zeytin', color: '#1e272e' },
+      { id: 'Mısır', color: '#ffd32a' },
+      { id: 'Biber', color: '#2ecc71' },
+      { id: 'Mantar', color: '#d2b48c' },
+      { id: 'Soğan', color: '#c49bbb' },
+      { id: 'Domates', color: '#ff4757' },
+      { id: 'Jalapeno', color: '#009432' },
+      { id: 'Roka', color: '#218c74' }
+    ]
+  };
+
+  const ITU_APPLICANTS = [
+    {
+      name: 'KAAN DEMİR',
+      dept: 'ELEKTRONİK VE HABERLEŞME MÜHENDİSLİĞİ',
+      hair: '#1e1b18', shirt: '#1d4ed8',
+      bullets: [
+        'ALMANCA TELC B1 SERTİFİKASI',
+        'GİRİŞİMCİLİK VE PROJE DENEYİMİ',
+        'B1-B2 SEVİYESİ İNGİLİZCE',
+        'IEEE KULÜP ETKİNLİKLERİ'
+      ]
+    },
+    {
+      name: 'ZEYNEP KAYA',
+      dept: 'BİLGİSAYAR MÜHENDİSLİĞİ',
+      hair: '#4a2511', shirt: '#047857',
+      bullets: [
+        'HIZLI SİPARİŞ & KASA ORGANİZASYONU',
+        'İTÜ ROBOTİK KULÜBÜ AKTİF ÜYESİ',
+        'İLERİ SEVİYE İNGİLİZCE',
+        'YOĞUN SAATLERDE SOĞUKKANLI EKİP UYUMU'
+      ]
+    },
+    {
+      name: 'MERT YILMAZ',
+      dept: 'ENDÜSTRİ MÜHENDİSLİĞİ',
+      hair: '#2c1e16', shirt: '#b45309',
+      bullets: [
+        'TEDARİK & MUTFAK AKIŞ OPTİMİZASYONU',
+        'İTÜ İŞLETME MÜHENDİSLİĞİ KULÜBÜ',
+        'BARİSTA & KAHVE DEMLEME MERAKLISI',
+        'TAKIM ÇALIŞMASINA YATKIN'
+      ]
+    },
+    {
+      name: 'ELİF ARSLAN',
+      dept: 'MİMARLIK FAKÜLTESİ',
+      hair: '#78350f', shirt: '#6d28d9',
+      bullets: [
+        'MEKAN ESTETİĞİ & BAHÇE DÜZENLEME',
+        'İTÜ TASARIM KULÜBÜ',
+        'AKUSTİK GİTAR & MÜZİK KÖŞESİ DESTEĞİ',
+        'GÜLER YÜZLÜ MİSAFİR İLETİŞİMİ'
+      ]
+    }
+  ];
+
+  function generateNewOrder() {
+    const types = ['pizza', 'pizza', 'tea', 'fridge'];
+    const type = types[Math.floor(Math.random() * types.length)];
+    const tables = ['Masa 1', 'Masa 2', 'Masa 3', 'Bahçe 4', 'Bilardo 1'];
+    const table = tables[Math.floor(Math.random() * tables.length)];
+
+    if (type === 'pizza') {
+      const sauce = PIZZA_DATA.sos[Math.floor(Math.random() * PIZZA_DATA.sos.length)].id;
+      const cheese = PIZZA_DATA.peynir[Math.floor(Math.random() * PIZZA_DATA.peynir.length)].id;
+      const count = Math.floor(Math.random() * 4);
+      const pool = [...PIZZA_DATA.et, ...PIZZA_DATA.sebze];
+      const chosen = [cheese];
+      while (chosen.length < count + 1) {
+        const item = pool[Math.floor(Math.random() * pool.length)].id;
+        if (!chosen.includes(item)) chosen.push(item);
+      }
+      let basePrice = 260;
+      if (chosen.length === 1 || chosen.length === 2) basePrice = 320;
+      else if (chosen.length === 3) basePrice = 380;
+      else if (chosen.length >= 4) basePrice = 440;
+
+      state.currentOrder = { type: 'pizza', table, sauce, toppings: chosen, basePrice, label: `${sauce} + ${chosen.join(' + ')}` };
+    } else if (type === 'tea') {
+      const menu = [
+        { name: 'Demlik Çay', price: 30 },
+        { name: 'Türk Kahvesi', price: 85 },
+        { name: 'Filtre Kahve', price: 110 },
+        { name: 'Kapsül Kahve', price: 140 }
+      ];
+      const pick = menu[Math.floor(Math.random() * menu.length)];
+      state.currentOrder = { type: 'tea', table, item: pick.name, basePrice: pick.price, label: pick.name };
+    } else {
+      const menu = [
+        { name: 'Su', price: 20 },
+        { name: 'Ice Tea Limon', price: 50 },
+        { name: 'Ice Tea Şeftali', price: 55 },
+        { name: 'Ice Tea Mango', price: 55 },
+        { name: 'Fanta', price: 55 },
+        { name: 'Sprite', price: 55 },
+        { name: 'Karışık Meyve Suyu', price: 55 },
+        { name: 'Kola', price: 60 },
+        { name: 'Vişne Suyu', price: 60 }
+      ];
+      const pick = menu[Math.floor(Math.random() * menu.length)];
+      state.currentOrder = { type: 'fridge', table, item: pick.name, basePrice: pick.price, label: pick.name };
+    }
+
+    state.patience = 100;
+    updateOrderBanner();
+  }
+
+  function updateOrderBanner() {
+    const o = state.currentOrder;
+    if (!o) return;
+    document.getElementById('order-customer').textContent = `${o.table} • Sipariş`;
+    document.getElementById('order-reward-hint').textContent = `~${o.basePrice} TL`;
+    document.getElementById('order-desc').textContent = o.label;
+  }
+
+  function switchScene(sceneId) {
+    playTone(440, 0.05, 'triangle', 0.035);
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.getElementById(`scene-${sceneId}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.scene === sceneId));
+    document.getElementById('active-order-banner').style.display = (sceneId === 'itu') ? 'none' : 'flex';
+  }
+
+  function addCashAndXp(amount, xpGain, message) {
+    if (amount > 0) playTone(740, 0.09, 'square', 0.04);
+    state.cash += Math.round(amount);
+    state.xp += xpGain;
+
+    if (state.xp >= state.xpNeeded) {
+      state.xp -= state.xpNeeded;
+      state.level += 1;
+      state.xpNeeded = Math.round(state.xpNeeded * 1.25);
+      if (state.level >= 3 && !state.skyUnlocked) {
+        state.skyUnlocked = true;
+        state.skyMode = true;
+        showToast('✨ Seviye 3! Gökyüzü Terası Açıldı!');
+      } else {
+        showToast(`⭐ Kafe Seviye ${state.level} oldu!`);
+      }
+    } else if (message) {
+      showToast(message);
+    }
+    updateHud();
+    saveProgress();
+  }
+
+  function updateHud() {
+    document.getElementById('cash-text').textContent = `${state.cash.toLocaleString('tr-TR')} TL`;
+    document.getElementById('level-title').textContent = `Kafe Sv. ${state.level}`;
+    document.getElementById('evolution-tag').textContent = state.skyMode ? 'Teras ✨' : `Ekip: ${state.staffCount}`;
+    document.getElementById('xp-bar-fill').style.width = `${Math.min(100, Math.round((state.xp / state.xpNeeded) * 100))}%`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2100);
+  }
+
+  function toggleSkyEvolution() {
+    if (!state.skyUnlocked && state.level < 3) {
+      playTone(220, 0.09, 'sawtooth', 0.03);
+      showToast('🔒 Gökyüzü Terası için Sv. 3 gerekli!');
+      return;
+    }
+    state.skyMode = !state.skyMode;
+    updateHud();
+    saveProgress();
+    showToast(state.skyMode ? '✨ Gökyüzü Terası aktif!' : '🏡 Big Slice Bahçe aktif!');
+  }
+
+  function collectTableTips() {
+    const tip = 25 + state.staffCount * 15;
+    addCashAndXp(tip, 10, `💰 +${tip} TL bahşiş toplandı!`);
+  }
+
+  function playMusicJam() {
+    addCashAndXp(40, 15, '🎶 Müzik köşesi çalıyor (+40 TL)');
+  }
+
+  function startBilliardSession(mode) {
+    const freeIdx = state.billiardTables.findIndex(t => !t.active);
+    if (freeIdx === -1) { showToast('🎱 Tüm masalar dolu!'); return; }
+    const rate = mode === 'kart' ? 260 : 200;
+    state.billiardTables[freeIdx] = { active: true, mode, rate, progress: 0 };
+    playTone(580, 0.07, 'square', 0.035);
+    showToast(`🎱 Masa ${freeIdx + 1} (${mode === 'kart' ? 'Kart 260₺' : 'Nakit 200₺'})`);
+  }
+
+  function calmBorderCollie() {
+    if (!state.dogWhining) { showToast('🐶 Border Collie sakin.'); return; }
+    state.dogWhining = false;
+    addCashAndXp(50, 15, '🐶 Collie sakinleşti (+50 TL)');
+  }
+
+  function selectPizzaTab(tab, el) {
+    playTone(490, 0.04, 'triangle', 0.03);
+    state.currentPizzaTab = tab;
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderIngredientButtons();
+  }
+
+  function renderIngredientButtons() {
+    const grid = document.getElementById('ingredients-grid');
+    grid.innerHTML = '';
+    PIZZA_DATA[state.currentPizzaTab].forEach(item => {
+      const btn = document.createElement('button');
+      const isSelected = (state.currentPizzaTab === 'sos')
+        ? state.pizza.sauce === item.id
+        : state.pizza.toppings.includes(item.id);
+      btn.className = 'ing-btn' + (isSelected ? ' selected' : '');
+      btn.innerHTML = `<span class="ing-dot" style="background:${item.color}"></span><span>${item.id}</span>`;
+      btn.onclick = () => togglePizzaIngredient(item);
+      grid.appendChild(btn);
+    });
+  }
+
+  function togglePizzaIngredient(item) {
+    playTone(620, 0.05, 'triangle', 0.035);
+    if (state.currentPizzaTab === 'sos') state.pizza.sauce = item.id;
+    else {
+      const idx = state.pizza.toppings.indexOf(item.id);
+      if (idx > -1) state.pizza.toppings.splice(idx, 1);
+      else state.pizza.toppings.push(item.id);
+    }
+    for (let i = 0; i < 4; i++) {
+      state.pizza.fallingParticles.push({
+        x: 55 + Math.random() * 40,
+        y: -10 - Math.random() * 20,
+        targetY: 58 + Math.random() * 32,
+        color: item.color
+      });
+    }
+    updatePizzaSummary();
+    renderIngredientButtons();
+  }
+
+  function updatePizzaSummary() {
+    const s = state.pizza.sauce || 'Sos Yok';
+    const t = state.pizza.toppings.length ? state.pizza.toppings.join(', ') : 'Malzeme Yok';
+    document.getElementById('pizza-selected-summary').textContent = `${s} | ${t}`;
+  }
+
+  function resetPizza() {
+    state.pizza.sauce = null;
+    state.pizza.toppings = [];
+    updatePizzaSummary();
+    renderIngredientButtons();
+  }
+
+  function bakeAndServePizza() {
+    const o = state.currentOrder;
+    if (!o || o.type !== 'pizza') {
+      const count = state.pizza.toppings.length;
+      const quickPrice = count === 0 ? 260 : count <= 2 ? 320 : 380;
+      addCashAndXp(quickPrice, 20, `🍕 Pizza satıldı (+${quickPrice} TL)`);
+      resetPizza();
+      return;
+    }
+    const sauceMatch = (state.pizza.sauce === o.sauce);
+    const matchedCount = o.toppings.filter(t => state.pizza.toppings.includes(t)).length;
+    const extraWrong = state.pizza.toppings.filter(t => !o.toppings.includes(t)).length;
+
+    let ratio = 0.45;
+    if (sauceMatch && matchedCount === o.toppings.length && extraWrong === 0) ratio = 1.15;
+    else if (sauceMatch && matchedCount >= Math.max(1, o.toppings.length - 1) && extraWrong <= 1) ratio = 0.75;
+
+    const earned = Math.round(o.basePrice * ratio);
+    const tag = ratio > 1 ? '🌟 %100 Doğru + Bahşiş!' : ratio === 0.75 ? '👌 Kısmen Doğru' : '⚠️ Hatalı Sipariş';
+    addCashAndXp(earned, Math.round(30 * ratio), `${tag} (+${earned} TL)`);
+    resetPizza();
+    generateNewOrder();
+  }
+
+  function serveHotDrink(drinkName, basePrice) {
+    const o = state.currentOrder;
+    if (o && o.type === 'tea') {
+      const exact = (o.item === drinkName);
+      const earned = exact ? Math.round(basePrice * 1.15) : Math.round(o.basePrice * 0.45);
+      addCashAndXp(earned, exact ? 18 : 6, exact ? `☕ ${drinkName} (+${earned} TL)` : `⚠️ Farklı içecek (${earned} TL)`);
+      generateNewOrder();
+    } else {
+      addCashAndXp(basePrice, 10, `🫖 ${drinkName} (+${basePrice} TL)`);
+    }
+  }
+
+  function selectColdDrink(el, name, price) {
+    playTone(540, 0.04, 'triangle', 0.03);
+    document.querySelectorAll('.fridge-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    state.selectedColdDrink = { name, price };
+  }
+
+  function serveColdDrink() {
+    if (!state.selectedColdDrink) { showToast('🧊 Önce içecek seç!'); return; }
+    const { name, price } = state.selectedColdDrink;
+    const o = state.currentOrder;
+    if (o && o.type === 'fridge') {
+      const exact = (o.item === name);
+      const earned = exact ? Math.round(price * 1.15) : Math.round(o.basePrice * 0.45);
+      addCashAndXp(earned, exact ? 16 : 5, exact ? `🧊 ${name} (+${earned} TL)` : `⚠️ Farklı içecek (${earned} TL)`);
+      generateNewOrder();
+    } else {
+      addCashAndXp(price, 8, `🧊 ${name} (+${price} TL)`);
+    }
+    document.querySelectorAll('.fridge-item').forEach(i => i.classList.remove('selected'));
+    state.selectedColdDrink = null;
+  }
+
+  function renderApplicant() {
+    const cand = ITU_APPLICANTS[state.applicantIndex % ITU_APPLICANTS.length];
+    document.getElementById('itu-cand-name').textContent = cand.name;
+    document.getElementById('itu-cand-dept').textContent = cand.dept;
+    document.getElementById('itu-cand-sign').textContent = cand.name;
+    const ul = document.getElementById('itu-cand-bullets');
+    ul.innerHTML = '';
+    cand.bullets.forEach(b => {
+      const li = document.createElement('li');
+      li.textContent = b;
+      ul.appendChild(li);
+    });
+
+    const c = document.getElementById('itu-portrait-canvas');
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#dce6f2';
+    ctx.fillRect(0, 0, 34, 38);
+    ctx.fillStyle = cand.shirt;
+    ctx.fillRect(6, 26, 22, 12);
+    ctx.fillStyle = '#f1c27d';
+    ctx.fillRect(14, 22, 6, 5);
+    ctx.fillRect(10, 8, 14, 15);
+    ctx.fillStyle = cand.hair;
+    ctx.fillRect(9, 5, 16, 6);
+    ctx.fillRect(9, 8, 2, 8);
+    ctx.fillRect(23, 8, 2, 8);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(13, 14, 2, 2);
+    ctx.fillRect(19, 14, 2, 2);
+  }
+
+  function decideApplicant(approved) {
+    const cand = ITU_APPLICANTS[state.applicantIndex % ITU_APPLICANTS.length];
+    if (approved) {
+      state.staffCount += 1;
+      addCashAndXp(0, 25, `🎓 ${cand.name} ekibe katıldı! (Maaş yok)`);
+    } else {
+      playTone(260, 0.07, 'sawtooth', 0.03);
+      showToast(`Reddedildi: ${cand.name}`);
+    }
+    state.applicantIndex += 1;
+    saveProgress();
+    renderApplicant();
+  }
+
+  function drawBackgroundOrFallback(ctx, img, fallbackFn) {
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height);
+    } else {
+      fallbackFn();
+    }
+  }
+
+  function drawGardenScene() {
+    const ctx = document.getElementById('garden-canvas').getContext('2d');
+    const t = state.tick;
+    const activeImg = state.skyMode ? bgAssets.terrace : bgAssets.garden;
+
+    drawBackgroundOrFallback(ctx, activeImg, () => {
+      ctx.fillStyle = state.skyMode ? '#111633' : '#2d1c12';
+      ctx.fillRect(0, 0, 270, 480);
+    });
+
+    for (let lx = 36; lx <= 234; lx += 33) {
+      ctx.fillStyle = ((t + lx) % 18 < 13) ? 'rgba(255, 211, 42, 0.82)' : 'rgba(255, 159, 67, 0.42)';
+      ctx.fillRect(lx, 152, 5, 6);
+    }
+  }
+
+  function drawCafeScene() {
+    const ctx = document.getElementById('cafe-canvas').getContext('2d');
+    const t = state.tick;
+
+    drawBackgroundOrFallback(ctx, bgAssets.cafe, () => {
+      ctx.fillStyle = '#3a2216';
+      ctx.fillRect(0, 0, 270, 480);
+    });
+
+    ctx.fillStyle = (t % 8 < 4) ? '#ff9f43' : '#ee5253';
+    ctx.fillRect(54, 198, 28, 16);
+
+    ctx.fillStyle = '#ffd32a';
+    const noteY = 235 - (t % 28);
+    ctx.fillRect(182, noteY, 5, 7);
+    ctx.fillRect(206, noteY + 8, 5, 7);
+  }
+
+  function drawBilliardsScene() {
+    const ctx = document.getElementById('billiards-canvas').getContext('2d');
+    const t = state.tick;
+
+    drawBackgroundOrFallback(ctx, bgAssets.billiards, () => {
+      ctx.fillStyle = '#4a2e1b';
+      ctx.fillRect(0, 0, 270, 480);
+    });
+
+    const cycle = t % 180;
+    const showBarkBubble = state.dogWhining && cycle < 75;
+
+    if (showBarkBubble) {
+      const bobY = 155 + (Math.floor(t / 6) % 3);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(42, bobY, 56, 15);
+      ctx.strokeStyle = '#1b110b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(42, bobY, 56, 15);
+
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('HAV HAV', 48, bobY + 10);
+    }
+  }
+
+  function drawStaticBgCanvases() {
+    const pBg = document.getElementById('pizza-bg-canvas').getContext('2d');
+    drawBackgroundOrFallback(pBg, bgAssets.pizza, () => {
+      pBg.fillStyle = '#2d1c12';
+      pBg.fillRect(0, 0, 270, 480);
+    });
+
+    const tBg = document.getElementById('tea-bg-canvas').getContext('2d');
+    drawBackgroundOrFallback(tBg, bgAssets.tea, () => {
+      tBg.fillStyle = '#3a2315';
+      tBg.fillRect(0, 0, 270, 480);
+    });
+
+    const fBg = document.getElementById('fridge-bg-canvas').getContext('2d');
+    drawBackgroundOrFallback(fBg, bgAssets.fridge, () => {
+      fBg.fillStyle = '#261810';
+      fBg.fillRect(0, 0, 270, 480);
+    });
+
+    const iBg = document.getElementById('itu-bg-canvas').getContext('2d');
+    drawBackgroundOrFallback(iBg, bgAssets.itu, () => {
+      iBg.fillStyle = '#1b2838';
+      iBg.fillRect(0, 0, 270, 480);
+    });
+  }
+
+  function drawPizzaCanvas() {
+    const ctx = document.getElementById('pizza-canvas').getContext('2d');
+    ctx.clearRect(0, 0, 152, 152);
+    ctx.fillStyle = 'rgba(127, 143, 166, 0.85)';
+    ctx.fillRect(14, 20, 124, 112);
+    ctx.fillStyle = '#e1b12c';
+    ctx.beginPath(); ctx.arc(76, 76, 48, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6e58d';
+    ctx.beginPath(); ctx.arc(76, 76, 41, 0, Math.PI * 2); ctx.fill();
+
+    if (state.pizza.sauce) {
+      const found = PIZZA_DATA.sos.find(s => s.id === state.pizza.sauce);
+      ctx.fillStyle = found ? found.color : '#c0392b';
+      ctx.beginPath(); ctx.arc(76, 76, 37, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const allToppings = [...PIZZA_DATA.peynir, ...PIZZA_DATA.et, ...PIZZA_DATA.sebze];
+    state.pizza.toppings.forEach((topName, idx) => {
+      const item = allToppings.find(x => x.id === topName);
+      ctx.fillStyle = item ? item.color : '#fff';
+      for (let k = 0; k < 6; k++) {
+        const angle = (idx * 1.1) + (k * Math.PI / 3);
+        const rad = 13 + (k % 2) * 15;
+        ctx.fillRect(76 + Math.cos(angle) * rad - 3, 76 + Math.sin(angle) * rad - 3, 6, 6);
+      }
+    });
+
+    state.pizza.fallingParticles.forEach(p => {
+      p.y += 4;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 6, 6);
+    });
+    state.pizza.fallingParticles = state.pizza.fallingParticles.filter(p => p.y < p.targetY);
+  }
+
+  function gameLoop() {
+    state.tick += 1;
+
+    if (state.currentOrder) {
+      const decay = Math.max(0.05, 0.14 - state.staffCount * 0.015);
+      state.patience -= decay;
+      const bar = document.getElementById('patience-bar-fill');
+      bar.style.width = `${Math.max(0, state.patience)}%`;
+      bar.style.backgroundColor = state.patience > 50 ? '#4cd137' : state.patience > 25 ? '#fbc531' : '#e84118';
+      if (state.patience <= 0) {
+        showToast('⏰ Süre doldu, yeni sipariş geldi!');
+        generateNewOrder();
+      }
+    }
+
+    state.billiardTables.forEach((tbl, idx) => {
+      if (tbl.active) {
+        tbl.progress += 0.0035;
+        if (tbl.progress >= 1) {
+          tbl.active = false;
+          tbl.progress = 0;
+          addCashAndXp(tbl.rate, 25, `🎱 Masa ${idx + 1} bitti (+${tbl.rate} TL)`);
+        }
+      }
+    });
+
+    if (state.tick % 360 === 0) {
+      state.dogWhining = true;
+    } else if (state.tick % 360 === 180) {
+      state.dogWhining = false;
+    }
+
+    drawGardenScene();
+    drawCafeScene();
+    drawBilliardsScene();
+    drawStaticBgCanvases();
+    drawPizzaCanvas();
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  loadProgress();
+  renderIngredientButtons();
+  renderApplicant();
+  generateNewOrder();
+  updateHud();
+  gameLoop();
+</script>
+</body>
+</html>
